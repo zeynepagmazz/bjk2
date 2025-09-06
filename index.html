@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BJK Döv - Beşiktaş Futbolcu Oyunu</title>
+    <style>
+        /* BJK Döv Oyunu - CSS Stilleri */
+
+        /* Genel reset ve temel stiller */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #000000 0%, #ffffff 50%, #000000 100%);
+            color: #ffffff;
+            overflow: hidden;
+            height: 100vh;
+            user-select: none; /* Metin seçimini engelle */
+        }
+
+        /* Ana oyun konteyneri */
+        .game-container {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+            background: linear-gradient(135deg, #00ff00 0%, #00cc00 100%);
+        }
+
+        /* Sol panel - Saldırı butonları */
+        .attack-panel {
+            width: 120px;
+            background: rgba(0, 0, 0, 0.1);
+            padding: 20px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .attack-btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 3px solid #ffffff;
+            background: rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .attack-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(1.1);
+        }
+
+        .attack-btn:active {
+            transform: scale(0.95);
+        }
+
+        .attack-btn.selected {
+            background: rgba(255, 255, 255, 0.6);
+            border-color: #ff0000;
+        }
+
+        /* Ana oyun alanı */
+        .main-game-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Skor konteyneri */
+        .score-container {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 3px solid #ffffff;
+        }
+
+        .score-title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ffffff;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            margin-bottom: 10px;
+        }
+
+        .score-display {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #ffffff;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.9);
+            background: linear-gradient(45deg, #ffffff, #cccccc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: scoreGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes scoreGlow {
+            0% { text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.9); }
+            100% { text-shadow: 3px 3px 6px rgba(255, 255, 255, 0.3); }
+        }
+
+        /* Futbolcu konteyneri */
+        .player-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+        }
+
+        .player-face {
+            cursor: pointer;
+            transition: transform 0.1s ease;
+            text-align: center;
+            position: relative;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .player-face:hover {
+            transform: scale(1.02);
+        }
+
+        .player-face:active {
+            transform: scale(0.98);
+        }
+
+        /* Futbolcu görseli - daha detaylı karakter */
+        .player-image {
+            font-size: 12rem;
+            margin-bottom: 20px;
+            display: block;
+            transition: all 0.3s ease;
+            text-shadow: 5px 5px 10px rgba(0, 0, 0, 0.8);
+            filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.3));
+            position: relative;
+        }
+
+        /* Karakter detayları */
+        .character-details {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+        }
+
+        .character-accessories {
+            position: absolute;
+            font-size: 2rem;
+        }
+
+        .hat {
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ffff00;
+        }
+
+        .scarf {
+            top: 10px;
+            right: -30px;
+            color: #0000ff;
+        }
+
+        .beads {
+            bottom: 20px;
+            right: -40px;
+            color: #ff00ff;
+        }
+
+        /* Responsive futbolcu boyutu */
+        @media (max-width: 768px) {
+            .player-image {
+                font-size: 10rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .player-image {
+                font-size: 8rem;
+            }
+        }
+
+        /* Oyuncu bilgileri */
+        .player-info {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+
+        .player-name {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #ffffff;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        .player-message {
+            font-size: 1.2rem;
+            color: #cccccc;
+            font-style: italic;
+        }
+
+        /* Kontrol butonları */
+        .controls-container {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border-top: 3px solid #ffffff;
+        }
+
+        .reset-btn {
+            background: linear-gradient(45deg, #000000, #333333);
+            color: #ffffff;
+            border: 2px solid #ffffff;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .reset-btn:hover {
+            background: linear-gradient(45deg, #333333, #000000);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .reset-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Alt bilgi */
+        .footer {
+            text-align: center;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.9);
+            font-size: 0.9rem;
+            color: #cccccc;
+        }
+
+        /* Animasyonlar */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+            20%, 40%, 60%, 80% { transform: translateX(10px); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Animasyon sınıfları */
+        .shake-animation {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .bounce-animation {
+            animation: bounce 0.6s ease-in-out;
+        }
+
+        .spin-animation {
+            animation: spin 0.8s ease-in-out;
+        }
+
+        .pulse-animation {
+            animation: pulse 0.4s ease-in-out;
+        }
+
+        /* Yüz ifadesi değişiklikleri */
+        .player-image.normal {
+            color: #ffffff;
+        }
+
+        .player-image.angry {
+            color: #ff4444;
+            filter: drop-shadow(0 0 20px rgba(255, 68, 68, 0.5));
+        }
+
+        .player-image.dizzy {
+            color: #ffff44;
+            filter: drop-shadow(0 0 20px rgba(255, 255, 68, 0.5));
+        }
+
+        .player-image.happy {
+            color: #44ff44;
+            filter: drop-shadow(0 0 20px rgba(68, 255, 68, 0.5));
+        }
+
+        .player-image.spit {
+            color: #ffffff;
+            filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.8));
+        }
+
+        /* Saldırı efektleri */
+        .attack-effect {
+            position: absolute;
+            font-size: 3rem;
+            pointer-events: none;
+            animation: attackEffect 1s ease-out forwards;
+        }
+
+        @keyframes attackEffect {
+            0% {
+                opacity: 1;
+                transform: scale(0.5) translateY(0);
+            }
+            50% {
+                opacity: 0.8;
+                transform: scale(1.2) translateY(-20px);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(1.5) translateY(-40px);
+            }
+        }
+
+        /* Tükürük efekti */
+        .spit-effect {
+            position: absolute;
+            font-size: 1.5rem;
+            color: #ffffff;
+            pointer-events: none;
+            animation: spitEffect 0.8s ease-out forwards;
+        }
+
+        @keyframes spitEffect {
+            0% {
+                opacity: 1;
+                transform: translateX(0) translateY(0) scale(0.5);
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(50px) translateY(-20px) scale(1);
+            }
+        }
+
+        /* Responsive tasarım */
+        @media (max-width: 1024px) {
+            .attack-panel {
+                width: 100px;
+            }
+            
+            .attack-btn {
+                width: 70px;
+                height: 70px;
+                font-size: 1.5rem;
+            }
+            
+            .score-title {
+                font-size: 1.5rem;
+            }
+            
+            .score-display {
+                font-size: 3rem;
+            }
+            
+            .player-name {
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                flex-direction: column;
+            }
+            
+            .attack-panel {
+                width: 100%;
+                height: 100px;
+                flex-direction: row;
+                justify-content: center;
+                padding: 10px;
+            }
+            
+            .attack-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 1.2rem;
+            }
+            
+            .score-container {
+                padding: 15px;
+            }
+            
+            .player-container {
+                padding: 15px;
+            }
+            
+            .controls-container {
+                padding: 15px;
+            }
+            
+            .reset-btn {
+                padding: 12px 25px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .score-title {
+                font-size: 1.2rem;
+            }
+            
+            .score-display {
+                font-size: 2.5rem;
+            }
+            
+            .player-name {
+                font-size: 1.2rem;
+            }
+            
+            .player-message {
+                font-size: 1rem;
+            }
+            
+            .player-info {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Ana oyun konteyneri -->
+    <div class="game-container">
+        <!-- Sol panel - Saldırı butonları -->
+        <div class="attack-panel">
+            <div class="attack-btn" id="punchBtn" data-attack="punch">👊</div>
+            <div class="attack-btn" id="slapBtn" data-attack="slap">✋</div>
+            <div class="attack-btn" id="kickBtn" data-attack="kick">🦵</div>
+            <div class="attack-btn" id="spitBtn" data-attack="spit">💧</div>
+        </div>
+
+        <!-- Ana oyun alanı -->
+        <div class="main-game-area">
+            <!-- Skor göstergesi -->
+            <div class="score-container">
+                <h1 class="score-title">SKOR</h1>
+                <div class="score-display" id="scoreDisplay">0</div>
+            </div>
+
+            <!-- Futbolcu yüzü konteyneri -->
+            <div class="player-container">
+                <!-- Futbolcu yüzü - tıklanabilir alan -->
+                <div class="player-face" id="playerFace">
+                    <!-- Futbolcu görseli - daha detaylı karakter -->
+                    <div class="player-image" id="playerImage">😠</div>
+                    
+                    <!-- Karakter detayları -->
+                    <div class="character-details">
+                        <div class="character-accessories hat">🧢</div>
+                        <div class="character-accessories scarf">🧣</div>
+                        <div class="character-accessories beads">📿</div>
+                    </div>
+                    
+                    <!-- Oyuncu bilgisi -->
+                    <div class="player-info">
+                        <h2 class="player-name" id="playerName">Beşiktaşlı Futbolcu</h2>
+                        <p class="player-message" id="playerMessage">Saldırı türü seç ve döv!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kontrol butonları -->
+            <div class="controls-container">
+                <button class="reset-btn" id="resetBtn">🔄 Yeniden Başlat</button>
+            </div>
+
+            <!-- Alt bilgi -->
+            <div class="footer">
+                <p>BJK Döv Oyunu - Beşiktaş Futbolcu Simülatörü</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // BJK Döv Oyunu - JavaScript Oyun Mantığı
+
+        // Oyun değişkenleri
+        let score = 0;
+        let currentFaceExpression = 'normal';
+        let animationInProgress = false;
+        let selectedAttack = 'punch'; // Varsayılan saldırı türü
+
+        // DOM elementleri
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const playerFace = document.getElementById('playerFace');
+        const playerImage = document.getElementById('playerImage');
+        const playerName = document.getElementById('playerName');
+        const playerMessage = document.getElementById('playerMessage');
+        const resetBtn = document.getElementById('resetBtn');
+        const attackBtns = document.querySelectorAll('.attack-btn');
+
+        // Saldırı türleri ve efektleri
+        const attackTypes = {
+            punch: {
+                emoji: '👊',
+                effect: '💥',
+                message: 'Yumruk atıldı!',
+                damage: 1
+            },
+            slap: {
+                emoji: '✋',
+                effect: '👋',
+                message: 'Tokat atıldı!',
+                damage: 1
+            },
+            kick: {
+                emoji: '🦵',
+                effect: '💢',
+                message: 'Tekme atıldı!',
+                damage: 2
+            },
+            spit: {
+                emoji: '💧',
+                effect: '💦',
+                message: 'Tükürüldü!',
+                damage: 1
+            }
+        };
+
+        // Futbolcu verileri - kolayca değiştirilebilir
+        const players = [
+            {
+                name: "Beşiktaşlı Futbolcu",
+                emoji: "😠",
+                messages: {
+                    normal: "Saldırı türü seç ve döv!",
+                    angry: "Daha fazla döv!",
+                    dizzy: "Başım dönüyor...",
+                    happy: "Bu eğlenceli!",
+                    spit: "Tükürük yedim!"
+                }
+            },
+            {
+                name: "Kara Kartal Oyuncusu",
+                emoji: "🦅",
+                messages: {
+                    normal: "Kartal gibi güçlüyüm!",
+                    angry: "Kartal öfkesi!",
+                    dizzy: "Kanatlarım karıştı...",
+                    happy: "Uçuyorum!",
+                    spit: "Tüylerim ıslandı!"
+                }
+            },
+            {
+                name: "BJK Süperstar",
+                emoji: "⭐",
+                messages: {
+                    normal: "Yıldız gibi parlıyorum!",
+                    angry: "Yıldızım sönüyor!",
+                    dizzy: "Yıldızlar dans ediyor...",
+                    happy: "Parlak bir gün!",
+                    spit: "Işığım söndü!"
+                }
+            }
+        ];
+
+        let currentPlayerIndex = 0;
+
+        // Animasyon türleri
+        const animations = ['shake', 'bounce', 'spin', 'pulse'];
+
+        // Yüz ifadeleri
+        const faceExpressions = ['normal', 'angry', 'dizzy', 'happy', 'spit'];
+
+        // Oyun başlatma
+        function initGame() {
+            updateScore();
+            updatePlayerDisplay();
+            addEventListeners();
+            console.log('BJK Döv oyunu başlatıldı!');
+        }
+
+        // Event listener'ları ekle
+        function addEventListeners() {
+            // Futbolcu yüzüne tıklama
+            playerFace.addEventListener('click', handlePlayerClick);
+            
+            // Yeniden başlat butonu
+            resetBtn.addEventListener('click', resetGame);
+            
+            // Saldırı butonları
+            attackBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    selectAttack(this.dataset.attack);
+                });
+            });
+            
+            // Klavye desteği
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    handlePlayerClick();
+                } else if (event.key === '1') {
+                    selectAttack('punch');
+                } else if (event.key === '2') {
+                    selectAttack('slap');
+                } else if (event.key === '3') {
+                    selectAttack('kick');
+                } else if (event.key === '4') {
+                    selectAttack('spit');
+                } else if (event.key === 'ArrowLeft') {
+                    changePlayer(-1);
+                } else if (event.key === 'ArrowRight') {
+                    changePlayer(1);
+                }
+            });
+        }
+
+        // Saldırı türü seç
+        function selectAttack(attackType) {
+            selectedAttack = attackType;
+            
+            // Tüm butonları normal duruma getir
+            attackBtns.forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            // Seçilen butonu işaretle
+            const selectedBtn = document.querySelector(`[data-attack="${attackType}"]`);
+            selectedBtn.classList.add('selected');
+            
+            console.log(`Saldırı türü seçildi: ${attackType}`);
+        }
+
+        // Futbolcu tıklama işlemi
+        function handlePlayerClick() {
+            if (animationInProgress) return; // Animasyon devam ediyorsa tıklamayı engelle
+            
+            const attack = attackTypes[selectedAttack];
+            
+            // Skoru artır (hasar miktarına göre)
+            score += attack.damage;
+            updateScore();
+            
+            // Animasyon oynat
+            playHitAnimation();
+            
+            // Saldırı efekti göster
+            showAttackEffect(attack);
+            
+            // Yüz ifadesini değiştir
+            changeFaceExpression();
+            
+            // Oyuncu mesajını güncelle
+            updatePlayerMessage();
+            
+            console.log(`${attack.message} Skor: ${score}, Yüz ifadesi: ${currentFaceExpression}`);
+        }
+
+        // Saldırı efekti göster
+        function showAttackEffect(attack) {
+            const effect = document.createElement('div');
+            effect.className = 'attack-effect';
+            effect.textContent = attack.effect;
+            
+            // Rastgele pozisyon
+            const rect = playerFace.getBoundingClientRect();
+            effect.style.left = (Math.random() * rect.width) + 'px';
+            effect.style.top = (Math.random() * rect.height) + 'px';
+            
+            playerFace.appendChild(effect);
+            
+            // Tükürük efekti özel
+            if (selectedAttack === 'spit') {
+                showSpitEffect();
+            }
+            
+            // Efekti temizle
+            setTimeout(() => {
+                if (effect.parentNode) {
+                    effect.parentNode.removeChild(effect);
+                }
+            }, 1000);
+        }
+
+        // Tükürük efekti
+        function showSpitEffect() {
+            const spitEffect = document.createElement('div');
+            spitEffect.className = 'spit-effect';
+            spitEffect.textContent = '💦';
+            
+            const rect = playerFace.getBoundingClientRect();
+            spitEffect.style.left = (rect.width / 2) + 'px';
+            spitEffect.style.top = (rect.height / 2) + 'px';
+            
+            playerFace.appendChild(spitEffect);
+            
+            setTimeout(() => {
+                if (spitEffect.parentNode) {
+                    spitEffect.parentNode.removeChild(spitEffect);
+                }
+            }, 800);
+        }
+
+        // Skoru güncelle
+        function updateScore() {
+            scoreDisplay.textContent = score;
+            
+            // Skor arttıkça skor göstergesine efekt ekle
+            if (score > 0 && score % 10 === 0) {
+                scoreDisplay.style.animation = 'none';
+                setTimeout(() => {
+                    scoreDisplay.style.animation = 'scoreGlow 2s ease-in-out infinite alternate';
+                }, 10);
+            }
+        }
+
+        // Vurulma animasyonu oynat
+        function playHitAnimation() {
+            animationInProgress = true;
+            
+            // Rastgele animasyon seç
+            const randomAnimation = animations[Math.floor(Math.random() * animations.length)];
+            
+            // Animasyon sınıfını ekle
+            playerImage.classList.add(`${randomAnimation}-animation`);
+            
+            // Animasyon bittiğinde sınıfı kaldır
+            setTimeout(() => {
+                playerImage.classList.remove(`${randomAnimation}-animation`);
+                animationInProgress = false;
+            }, 800);
+        }
+
+        // Yüz ifadesini değiştir
+        function changeFaceExpression() {
+            // Skor aralıklarına göre yüz ifadesi belirle
+            if (score < 5) {
+                currentFaceExpression = 'normal';
+            } else if (score < 15) {
+                currentFaceExpression = 'angry';
+            } else if (score < 30) {
+                currentFaceExpression = 'dizzy';
+            } else if (score < 50) {
+                currentFaceExpression = 'happy';
+            } else {
+                currentFaceExpression = 'spit';
+            }
+            
+            // CSS sınıfını güncelle
+            playerImage.className = `player-image ${currentFaceExpression}`;
+        }
+
+        // Oyuncu mesajını güncelle
+        function updatePlayerMessage() {
+            const currentPlayer = players[currentPlayerIndex];
+            playerMessage.textContent = currentPlayer.messages[currentFaceExpression];
+        }
+
+        // Oyuncu görselini güncelle
+        function updatePlayerDisplay() {
+            const currentPlayer = players[currentPlayerIndex];
+            playerImage.textContent = currentPlayer.emoji;
+            playerName.textContent = currentPlayer.name;
+            playerImage.className = `player-image ${currentFaceExpression}`;
+            updatePlayerMessage();
+        }
+
+        // Oyuncu değiştir
+        function changePlayer(direction) {
+            currentPlayerIndex += direction;
+            
+            // Döngüsel geçiş
+            if (currentPlayerIndex >= players.length) {
+                currentPlayerIndex = 0;
+            } else if (currentPlayerIndex < 0) {
+                currentPlayerIndex = players.length - 1;
+            }
+            
+            updatePlayerDisplay();
+            console.log(`Oyuncu değiştirildi: ${players[currentPlayerIndex].name}`);
+        }
+
+        // Oyunu sıfırla
+        function resetGame() {
+            score = 0;
+            currentFaceExpression = 'normal';
+            animationInProgress = false;
+            selectedAttack = 'punch';
+            
+            updateScore();
+            updatePlayerDisplay();
+            selectAttack('punch'); // Varsayılan saldırıyı seç
+            
+            // Skor göstergesini normale döndür
+            scoreDisplay.style.animation = 'scoreGlow 2s ease-in-out infinite alternate';
+            
+            console.log('Oyun sıfırlandı!');
+        }
+
+        // Sayfa yüklendiğinde oyunu başlat
+        document.addEventListener('DOMContentLoaded', initGame);
+
+        // Sayfa kapatılırken skoru kaydet (localStorage)
+        window.addEventListener('beforeunload', function() {
+            localStorage.setItem('bjkDovHighScore', Math.max(score, parseInt(localStorage.getItem('bjkDovHighScore')) || 0));
+        });
+
+        // Sayfa yüklendiğinde en yüksek skoru göster
+        window.addEventListener('load', function() {
+            const highScore = localStorage.getItem('bjkDovHighScore');
+            if (highScore) {
+                console.log(`En yüksek skor: ${highScore}`);
+            }
+        });
+
+        // Touch desteği için ek event listener'lar
+        playerFace.addEventListener('touchstart', function(event) {
+            event.preventDefault();
+            handlePlayerClick();
+        });
+
+        // Çift tıklamayı engelle
+        playerFace.addEventListener('dblclick', function(event) {
+            event.preventDefault();
+        });
+
+        // Oyun istatistikleri
+        function getGameStats() {
+            return {
+                score: score,
+                currentPlayer: players[currentPlayerIndex].name,
+                faceExpression: currentFaceExpression,
+                highScore: localStorage.getItem('bjkDovHighScore') || 0
+            };
+        }
+
+        // Konsol komutları (geliştirici için)
+        console.log('BJK Döv Oyunu Komutları:');
+        console.log('- getGameStats(): Oyun istatistiklerini göster');
+        console.log('- changePlayer(1): Sonraki oyuncu');
+        console.log('- changePlayer(-1): Önceki oyuncu');
+        console.log('- resetGame(): Oyunu sıfırla');
+        console.log('- selectAttack("punch"): Saldırı türü seç (punch, slap, kick, spit)');
+        console.log('Klavye Kısayolları:');
+        console.log('- 1: Yumruk, 2: Tokat, 3: Tekme, 4: Tükürme');
+        console.log('- Enter/Space: Saldırı yap');
+        console.log('- Sol/Sağ Ok: Oyuncu değiştir');
+    </script>
+</body>
+</html>
